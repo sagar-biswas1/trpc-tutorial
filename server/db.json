@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "email": "admin@example.com",
+      "password": "$2b$10$E28ANaMX2fFK7ZSxtMHBe.K4BgR8v2YxCFdWH4jtbLeNV0V1Ljd16",
+      "name": "Admin User",
+      "isAdmin": true,
+      "status": "active",
+      "id": "w6t1g8",
+      "createdAt": "2025-09-01T07:57:17.604Z",
+      "updatedAt": "2025-09-01T07:57:17.604Z"
+    }
+  ],
+  "systemConfig": {
+    "maintenanceMode": false,
+    "signupsEnabled": true
+  }
+}

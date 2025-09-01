@@ -1,67 +1,48 @@
-import { useEffect, useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-import { createTRPCProxyClient } from '@trpc/client'
-import { httpBatchLink } from '@trpc/client/links/httpBatchLink'
-
-import type { AppRouter } from '../../server/app'
-const client = createTRPCProxyClient<AppRouter>({
-  links: [httpBatchLink({
-    url: 'http://localhost:3000/trpc',
-    headers() {
-      return {
-        authorization: `Bearer ${localStorage.getItem('token') ?? 'dammy-token'}`,
-      };
-    },
-  })]
-})
+import './App.css';
+import { AuthProvider } from './context/AuthContext';
+import { AuthForm } from './components/AuthForm';
+import { UserProfile } from './components/UserProfile';
+import { AdminDashboard } from './components/AdminDashboard';
+import { useAuth } from './context/AuthContext';
 
 
-const result = await client.admin.query();
-const users = await client.users.getUser.query({
-  id: 1
-});
-function App() {
-  const [count, setCount] = useState(0)
+function Dashboard() {
+  const { user, logout } = useAuth();
 
-  useEffect(() => {
-    const logToServer = async () => {
-      const res = await client.users.update.mutate({
-        id: 2,
-        name: "sagar"
-      })
-
-      console.log(res)
-    }
-    logToServer()
-  })
-
-  console.log(result)
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="dashboard">
+      <header>
+        <h1>Welcome, {user?.name || 'User'}</h1>
+        <button onClick={logout}>Logout</button>
+      </header>
+
+      <div className="content">
+        <UserProfile />
+        {<AdminDashboard />}
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+    </div>
+  );
+}
+// const users = await trpc.admin.listUsers.query({ page: 1, limit: 10 });
+function App() {
+  // console.log(users)
+  return (
+    <AuthProvider>
+      <div className="app">
+        <AuthContent />
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </AuthProvider>
+  );
 }
 
-export default App
+function AuthContent() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  return user ? <Dashboard /> : <AuthForm />;
+}
+
+export default App;
